@@ -1,0 +1,14 @@
+node_modules
+npm-debug.log
+data/*.db
+data/*.db-wal
+data/*.db-shm
+.git
+.gitignore
+.env
+tests
+coverage
+README.md
+*.md
+.dockerignore
+Dockerfile

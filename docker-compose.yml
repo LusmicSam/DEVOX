@@ -1,0 +1,59 @@
+# ── Docker Compose — Local Development ───────────────────────────────────────
+# Run both microservices locally for development and testing.
+# Usage: docker-compose up --build
+
+version: '3.9'
+
+services:
+  auth-service:
+    build:
+      context: ./services/auth-service
+      target: production
+    container_name: auth-service
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - JWT_SECRET=local-dev-secret-key
+      - DB_PATH=/app/data/auth.db
+    volumes:
+      - auth-data:/app/data
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:3000/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - microservices
+
+  product-service:
+    build:
+      context: ./services/product-service
+      target: production
+    container_name: product-service
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+      - AUTH_SERVICE_URL=http://auth-service:3000
+      - DB_PATH=/app/data/products.db
+    volumes:
+      - product-data:/app/data
+    depends_on:
+      auth-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:3001/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - microservices
+
+volumes:
+  auth-data:
+  product-data:
+
+networks:
+  microservices:
+    driver: bridge

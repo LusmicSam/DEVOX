@@ -1,0 +1,72 @@
+# ── Auth Service Helm Values ─────────────────────────────────────────────────
+
+replicaCount: 2
+
+image:
+  repository: ghcr.io/GITHUB_USERNAME/auth-service
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 3000
+
+ingress:
+  enabled: true
+  className: traefik
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+  hosts:
+    - host: api.DOMAIN
+      paths:
+        - path: /api/auth
+          pathType: Prefix
+        - path: /healthz
+          pathType: Exact
+  tls:
+    - secretName: auth-service-tls
+      hosts:
+        - api.DOMAIN
+
+env:
+  PORT: "3000"
+  JWT_SECRET: "change-me-in-production"
+  DB_PATH: "/app/data/auth.db"
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 256Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70
+
+livenessProbe:
+  httpGet:
+    path: /healthz
+    port: 3000
+  initialDelaySeconds: 10
+  periodSeconds: 15
+
+readinessProbe:
+  httpGet:
+    path: /readyz
+    port: 3000
+  initialDelaySeconds: 5
+  periodSeconds: 10
+
+serviceMonitor:
+  enabled: true
+  interval: 15s
+  path: /metrics
+
+persistence:
+  enabled: true
+  size: 1Gi
+  storageClass: ""
