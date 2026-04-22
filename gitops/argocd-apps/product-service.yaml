@@ -12,7 +12,7 @@ spec:
   project: default
 
   source:
-    repoURL: https://github.com/GITHUB_USERNAME/devops-platform.git
+    repoURL: https://github.com/LusmicSam/DEVOX.git
     targetRevision: main
     path: helm-charts/product-service
     helm:

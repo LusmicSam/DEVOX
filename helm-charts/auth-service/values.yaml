@@ -3,7 +3,7 @@
 replicaCount: 2
 
 image:
-  repository: ghcr.io/GITHUB_USERNAME/auth-service
+  repository: ghcr.io/LusmicSam/auth-service
   tag: "latest"
   pullPolicy: IfNotPresent
 
